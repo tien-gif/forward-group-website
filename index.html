@@ -5,6 +5,42 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Forward Group — Sound. Capital. Forward.</title>
 <meta name="description" content="Forward Group operates at the intersection of music, media, and financial technology. Always evolving, always creating, always in motion.">
+<link rel="canonical" href="https://forwardgroup.vn/">
+<meta name="theme-color" content="#141414">
+
+<!-- Favicons -->
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/favicon-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+
+<!-- Open Graph (Facebook, iMessage, Slack, Telegram, LinkedIn) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Forward Group">
+<meta property="og:url" content="https://forwardgroup.vn/">
+<meta property="og:title" content="Forward Group — Sound. Capital. Forward.">
+<meta property="og:description" content="Forward Group operates at the intersection of music, media, and financial technology. Always evolving, always creating, always in motion.">
+<meta property="og:image" content="https://forwardgroup.vn/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Forward Group logo with the tagline: Sound. Capital. Forward.">
+<meta property="og:locale" content="en_US">
+
+<!-- Twitter / X card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Forward Group — Sound. Capital. Forward.">
+<meta name="twitter:description" content="Forward Group operates at the intersection of music, media, and financial technology. Always evolving, always creating, always in motion.">
+<meta name="twitter:image" content="https://forwardgroup.vn/assets/og-image.png">
+<meta name="twitter:image:alt" content="Forward Group logo with the tagline: Sound. Capital. Forward.">
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XQLRY436SE"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-XQLRY436SE');
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100;200;300;400;500;600;700;800;900&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
@@ -2378,6 +2414,138 @@ function initCarousels() {
   });
 }
 
+/* GA4 named-event tracking. One delegated listener handles all click events;
+   form submits and the AI chat send button get their own listeners.
+   Adding new buttons in HTML doesn't require code changes here as long as
+   they fall under one of the selectors below. */
+function initAnalytics() {
+  if (typeof gtag !== 'function') return;
+
+  const platformOf = (url) => {
+    const m = (url || '').match(/(facebook|instagram|linkedin|youtube|tiktok)/i);
+    return m ? m[1].toLowerCase() : 'other';
+  };
+
+  document.addEventListener('click', (e) => {
+    const t = e.target;
+
+    // Hero CTAs
+    if (t.closest('a.btn-primary[data-anchor="services"]')) {
+      gtag('event', 'cta_click', { label: 'hero_explore_divisions' }); return;
+    }
+    if (t.closest('a.btn-ghost[data-anchor="contact"]')) {
+      gtag('event', 'cta_click', { label: 'hero_start_conversation' }); return;
+    }
+
+    // Top nav anchor links (About / Divisions / Contact)
+    const navAnchor = t.closest('.nav-link[data-anchor]');
+    if (navAnchor) {
+      gtag('event', 'nav_click', { label: navAnchor.dataset.anchor }); return;
+    }
+
+    // Cross-page route links (Works / People / Home)
+    const pageRoute = t.closest('[data-page-link]');
+    if (pageRoute) {
+      gtag('event', 'page_route', { label: pageRoute.dataset.pageLink }); return;
+    }
+
+    // Language toggle
+    const langBtn = t.closest('.lang-btn[data-lang]');
+    if (langBtn) {
+      gtag('event', 'lang_toggle', { label: langBtn.dataset.lang }); return;
+    }
+
+    // Chat widget — bubble open
+    if (t.closest('.chat-fab')) {
+      gtag('event', 'chat_open', { label: 'fab' }); return;
+    }
+
+    // Chat widget — channel pick (Messenger / WhatsApp / Telegram / AI)
+    const chatChannel = t.closest('.chat-channel');
+    if (chatChannel) {
+      const ic = chatChannel.querySelector('.chat-channel-icon');
+      const channel = ic
+        ? (ic.classList.contains('messenger') ? 'messenger'
+          : ic.classList.contains('whatsapp')  ? 'whatsapp'
+          : ic.classList.contains('telegram')  ? 'telegram'
+          : ic.classList.contains('ai')        ? 'ai_assistant' : 'other')
+        : 'other';
+      gtag('event', 'chat_channel_click', { label: channel }); return;
+    }
+
+    // Footer division socials
+    const footerSocial = t.closest('footer .social-icon');
+    if (footerSocial) {
+      gtag('event', 'social_click', {
+        label: platformOf(footerSocial.getAttribute('href')),
+        location: 'footer',
+      });
+      return;
+    }
+
+    // Project-card socials
+    const projectSocial = t.closest('.project-socials .social-icon');
+    if (projectSocial) {
+      gtag('event', 'social_click', {
+        label: platformOf(projectSocial.getAttribute('href')),
+        location: 'project_card',
+      });
+      return;
+    }
+
+    // Press / news strip
+    const pressItem = t.closest('.press-item');
+    if (pressItem) {
+      gtag('event', 'press_click', {
+        label: pressItem.querySelector('.press-outlet')?.textContent?.trim() || 'unknown',
+      });
+      return;
+    }
+
+    // Works dropdown items
+    const worksItem = t.closest('.works-item');
+    if (worksItem) {
+      gtag('event', 'works_item_view', {
+        label: worksItem.querySelector('.works-item-title')?.textContent?.trim()?.slice(0, 50) || 'unknown',
+      });
+      return;
+    }
+
+    // Mobile drawer link tap (separate from desktop nav for clarity)
+    const drawerLink = t.closest('[data-drawer-link]');
+    if (drawerLink) {
+      gtag('event', 'mobile_nav_click', {
+        label: drawerLink.dataset.anchor || drawerLink.dataset.pageLink || 'home',
+      });
+      return;
+    }
+  });
+
+  // Contact form submit (Send message button)
+  const contactForm = document.querySelector('#contact form');
+  if (contactForm) {
+    contactForm.addEventListener('submit', () => {
+      gtag('event', 'form_submit', { label: 'contact' });
+    });
+  }
+
+  // AI chat message sent — only count when the input wasn't empty
+  const chatSendBtn = document.getElementById('chatSend');
+  const chatInput = document.getElementById('chatInput');
+  if (chatSendBtn && chatInput) {
+    chatSendBtn.addEventListener('click', () => {
+      if (chatInput.value.trim()) {
+        gtag('event', 'ai_chat_message', { label: 'sent' });
+      }
+    });
+    chatInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey && chatInput.value.trim()) {
+        gtag('event', 'ai_chat_message', { label: 'sent_via_enter' });
+      }
+    });
+  }
+}
+
 /* BOOT */
 applyI18n();
 updateLangToggle();
@@ -2394,6 +2562,7 @@ initCarousels();
 routeFromHash();
 initReveals();
 loadAll();
+initAnalytics();
 </script>
 
 </body>
