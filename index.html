@@ -2267,7 +2267,12 @@ function renderPartnersMarquee() {
     targets.forEach(el => { el.style.display = 'none'; });
     return;
   }
-  const cells = list.map(p => `<div class="partner-logo-cell">${escapeHtml(p.name || '')}</div>`).join('');
+  const cells = list.map(p => {
+    const inner = p.logo
+      ? `<img src="${escapeHtml(p.logo)}" alt="${escapeHtml(p.name || '')}" style="height:40px;max-width:120px;object-fit:contain">`
+      : escapeHtml(p.name || '');
+    return `<div class="partner-logo-cell">${inner}</div>`;
+  }).join('');
   const html = `<div class="partners-marquee-track">${cells}${cells}</div>`;
   targets.forEach(el => { el.innerHTML = html; el.style.display = ''; });
 }
@@ -2288,12 +2293,16 @@ function renderProjects() {
       .filter(k => p.socials && p.socials[k])
       .map(k => `<a href="${escapeHtml(p.socials[k])}" target="_blank" rel="noopener" class="social-icon" aria-label="${k}">${SOCIAL_ICONS[k] || ''}</a>`)
       .join('');
+    const coverClass = p.coverImage ? '' : `cv-${p.cover || 1}`;
+    const coverStyle = p.coverImage
+      ? `style="background:url('${escapeHtml(p.coverImage)}') center/cover no-repeat"`
+      : '';
+    const coverInner = p.coverImage
+      ? ''
+      : `<div class="placeholder-tag">${escapeHtml(t('placeholder.cover'))}</div><div class="logo-watermark"></div>`;
     return `
       <div class="project-card">
-        <div class="project-card-cover cv-${p.cover || 1}">
-          <div class="placeholder-tag">${escapeHtml(t('placeholder.cover'))}</div>
-          <div class="logo-watermark"></div>
-        </div>
+        <div class="project-card-cover ${coverClass}" ${coverStyle}>${coverInner}</div>
         <div class="project-card-body">
           <div class="project-card-tag">${escapeHtml(tx(p.tag))}</div>
           <div class="project-card-title">${escapeHtml(tx(p.title))}</div>
@@ -2328,13 +2337,16 @@ function renderPeople() {
   const fGrid = document.getElementById('foundersGrid');
   const tGrid = document.getElementById('teamHeadsGrid');
   const ppl   = CONFIG.people || {};
+  const photoCover = (photo, placeholder) => {
+    if (photo) {
+      return `<div class="photo" style="background:url('${escapeHtml(photo)}') center/cover no-repeat"></div>`;
+    }
+    return `<div class="photo">${placeholder}</div>`;
+  };
   if (fGrid) {
     fGrid.innerHTML = (ppl.founders || []).map(p => `
       <div class="people-card-founder">
-        <div class="photo">
-          <div class="placeholder-tag">${escapeHtml(t('placeholder.photo'))}</div>
-          <span class="logo-sym"></span>
-        </div>
+        ${photoCover(p.photo, `<div class="placeholder-tag">${escapeHtml(t('placeholder.photo'))}</div><span class="logo-sym"></span>`)}
         <div class="body">
           <div class="role">${escapeHtml(tx(p.role))}</div>
           <div class="name">${escapeHtml(p.name || '')}</div>
@@ -2346,7 +2358,7 @@ function renderPeople() {
   if (tGrid) {
     tGrid.innerHTML = (ppl.teamHeads || []).map(p => `
       <div class="people-card-team">
-        <div class="photo"><span class="logo-sym"></span></div>
+        ${photoCover(p.photo, `<span class="logo-sym"></span>`)}
         <div class="body">
           <div class="role">${escapeHtml(tx(p.role))}</div>
           <div class="name">${escapeHtml(p.name || '')}</div>
@@ -2546,6 +2558,275 @@ function initAnalytics() {
   }
 }
 
+/* ============================================================================
+   SANITY CMS — fetch live content + replace inline fallback values
+   ----------------------------------------------------------------------------
+   The CONFIG and I18N constants above act as fallback content (used at first
+   render, plus when Sanity is unreachable). After initial paint, we fetch the
+   latest content from Sanity and re-render with it. If the fetch fails for
+   any reason — CORS, network, dataset visibility — the site stays on the
+   inline fallback, never breaks.
+
+   Required Sanity setup (one-time):
+   1. Dataset must be PUBLIC: dashboard → Datasets → production → toggle Public
+   2. CORS Origins must include the deploy URL: dashboard → API → CORS Origins
+      → add: https://forward-group-website.pages.dev, https://forwardgroup.vn
+   ============================================================================ */
+const SANITY_PROJECT_ID = 'hjb8ve3e';
+const SANITY_DATASET = 'production';
+const SANITY_API_VERSION = 'v2024-01-01';
+
+async function fetchSanityContent() {
+  const query = `{
+    "hero": *[_id=="heroSection"][0],
+    "about": *[_id=="aboutSection"][0],
+    "services": *[_id=="servicesSection"][0],
+    "contact": *[_id=="contactSection"][0],
+    "works": *[_id=="worksSection"][0],
+    "people": *[_id=="peopleSection"][0],
+    "settings": *[_id=="siteSettings"][0],
+    "ui": *[_id=="uiStrings"][0],
+    "projects": *[_type=="project"] | order(order asc),
+    "partners": *[_type=="partner"] | order(order asc),
+    "press": *[_type=="pressItem"] | order(order asc),
+    "personFounders": *[_type=="person" && role_type=="founder"] | order(order asc),
+    "personTeam": *[_type=="person" && role_type=="teamHead"] | order(order asc),
+    "worksShows": *[_type=="worksItem" && category=="shows"] | order(order asc),
+    "worksMusics": *[_type=="worksItem" && category=="musics"] | order(order asc),
+    "worksUpcoming": *[_type=="worksItem" && category=="upcoming"] | order(order asc)
+  }`;
+  const url = `https://${SANITY_PROJECT_ID}.api.sanity.io/${SANITY_API_VERSION}/data/query/${SANITY_DATASET}?query=${encodeURIComponent(query)}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Sanity fetch failed: ${res.status} ${res.statusText}`);
+  const json = await res.json();
+  return json.result;
+}
+
+/* Build a Sanity image CDN URL from a `{asset: {_ref: 'image-...-dims-format'}}` shape. */
+function sanityImageUrl(image) {
+  if (!image?.asset?._ref) return null;
+  const parts = image.asset._ref.split('-');
+  if (parts.length < 4) return null;
+  const [, assetId, dims, format] = parts;
+  return `https://cdn.sanity.io/images/${SANITY_PROJECT_ID}/${SANITY_DATASET}/${assetId}-${dims}.${format}`;
+}
+
+/* Mutate I18N in-place with values from Sanity. */
+function applySanityToI18N(d) {
+  if (!d) return;
+  const set = (k, v) => { if (v) I18N[k] = v; };
+
+  // Hero
+  if (d.hero) {
+    set('hero.tag', d.hero.tag);
+    set('hero.line1', d.hero.line1);
+    set('hero.line2', d.hero.line2);
+    set('hero.line3', d.hero.line3);
+    set('hero.body', d.hero.body);
+    set('hero.cta.primary', d.hero.ctaPrimary);
+    set('hero.cta.ghost', d.hero.ctaGhost);
+  }
+  // About
+  if (d.about) {
+    set('about.tag', d.about.tag);
+    set('about.headline.1', d.about.headline1);
+    set('about.headline.2', d.about.headline2);
+    set('about.body.1', d.about.body1);
+    set('about.body.2', d.about.body2);
+    set('about.body.3', d.about.body3);
+    (d.about.stats || []).forEach((s, i) => set(`about.stat.${i + 1}`, s.label));
+  }
+  // Services
+  if (d.services) {
+    set('services.tag', d.services.tag);
+    set('services.headline.1', d.services.headline1);
+    set('services.headline.2', d.services.headline2);
+    if (d.services.labelDivision) {
+      set('services.label.title', d.services.labelDivision.title);
+      set('services.label.body', d.services.labelDivision.body);
+      (d.services.labelDivision.bullets || []).forEach((b, i) => set(`services.label.bullet.${i + 1}`, b));
+    }
+    if (d.services.techDivision) {
+      set('services.tech.title', d.services.techDivision.title);
+      set('services.tech.body', d.services.techDivision.body);
+      (d.services.techDivision.bullets || []).forEach((b, i) => set(`services.tech.bullet.${i + 1}`, b));
+    }
+  }
+  // Contact
+  if (d.contact) {
+    set('contact.tag', d.contact.tag);
+    set('contact.headline.1', d.contact.headline1);
+    set('contact.headline.2', d.contact.headline2);
+    set('contact.body', d.contact.body);
+    if (d.contact.labels) {
+      set('contact.label.email', d.contact.labels.email);
+      set('contact.label.whatsapp', d.contact.labels.whatsapp);
+      set('contact.label.office', d.contact.labels.office);
+    }
+  }
+  // Works
+  if (d.works) {
+    set('works.tag', d.works.tag);
+    set('works.headline.1', d.works.headline1);
+    set('works.headline.2', d.works.headline2);
+    set('works.intro', d.works.intro);
+    set('works.browse', d.works.browseLabel);
+    set('works.cat.shows', d.works.categoryShows);
+    set('works.cat.musics', d.works.categoryMusics);
+    set('works.cat.upcoming', d.works.categoryUpcoming);
+    if (d.works.partners) {
+      set('works.partners.tag', d.works.partners.tag);
+      set('works.partners.headline', d.works.partners.headline);
+      set('works.partners.body', d.works.partners.body);
+    }
+    if (d.works.projects) {
+      set('works.projects.tag', d.works.projects.tag);
+      set('works.projects.headline', d.works.projects.headline);
+      set('works.projects.body', d.works.projects.body);
+      set('works.press.label', d.works.projects.pressLabel);
+    }
+    if (d.works.soundtracks) {
+      set('works.soundtracks.tag', d.works.soundtracks.tag);
+      set('works.soundtracks.headline', d.works.soundtracks.headline);
+      set('works.soundtracks.body', d.works.soundtracks.body);
+      (d.works.soundtracks.stats || []).forEach((s, i) => set(`works.soundtracks.stat.${i + 1}`, s.label));
+    }
+    if (d.works.upcoming) {
+      set('works.upcoming.tag', d.works.upcoming.tag);
+      set('works.upcoming.headline', d.works.upcoming.headline);
+      set('works.upcoming.body', d.works.upcoming.body);
+      (d.works.upcoming.stats || []).forEach((s, i) => set(`works.upcoming.stat.${i + 1}`, s.label));
+    }
+  }
+  // People
+  if (d.people) {
+    set('people.tag', d.people.tag);
+    set('people.headline.1', d.people.headline1);
+    set('people.headline.2', d.people.headline2);
+    set('people.intro', d.people.intro);
+    set('people.founders.tag', d.people.foundersTag);
+    set('people.team.tag', d.people.teamTag);
+  }
+  // UI strings
+  if (d.ui?.footer) {
+    const f = d.ui.footer;
+    set('footer.tagline.1', f.tagline1);
+    set('footer.tagline.2', f.tagline2);
+    set('footer.contact.label', f.contactLabel);
+    set('footer.copyright', f.copyright);
+    set('footer.socials.group', f.socialsGroupLabel);
+    set('footer.socials.label', f.socialsLabelLabel);
+    set('footer.socials.media', f.socialsMediaLabel);
+    set('footer.socials.tech', f.socialsTechLabel);
+  }
+  if (d.ui?.chat) {
+    const c = d.ui.chat;
+    set('chat.title', c.title);
+    set('chat.messenger.title', c.messengerTitle);
+    set('chat.messenger.meta', c.messengerMeta);
+    set('chat.whatsapp.title', c.whatsappTitle);
+    set('chat.whatsapp.meta', c.whatsappMeta);
+    set('chat.telegram.title', c.telegramTitle);
+    set('chat.telegram.meta', c.telegramMeta);
+    set('chat.ai.title', c.aiTitle);
+    set('chat.ai.meta', c.aiMeta);
+    set('chat.ai.greeting', c.aiGreeting);
+    set('chat.ai.placeholder', c.aiPlaceholder);
+    set('chat.ai.disclaimer', c.aiDisclaimer);
+  }
+  if (d.ui?.form) {
+    const f = d.ui.form;
+    set('form.name', f.name);
+    set('form.name.placeholder', f.namePlaceholder);
+    set('form.email', f.email);
+    set('form.email.placeholder', f.emailPlaceholder);
+    set('form.interest', f.interest);
+    set('form.interest.label', f.interestLabelOption);
+    set('form.interest.tech', f.interestTechOption);
+    set('form.interest.invest', f.interestInvestOption);
+    set('form.interest.other', f.interestOtherOption);
+    set('form.message', f.message);
+    set('form.message.placeholder', f.messagePlaceholder);
+    set('form.submit', f.submit);
+  }
+  if (d.ui?.placeholders) {
+    set('placeholder.cover', d.ui.placeholders.cover);
+    set('placeholder.photo', d.ui.placeholders.photo);
+    set('projects.follow', d.ui.placeholders.follow);
+  }
+  if (d.ui?.nav) {
+    const n = d.ui.nav;
+    set('nav.about', n.about);
+    set('nav.divisions', n.divisions);
+    set('nav.works', n.works);
+    set('nav.people', n.people);
+    set('nav.contact', n.contact);
+    set('nav.cta', n.cta);
+  }
+}
+
+/* Mutate CONFIG in-place with values from Sanity. */
+function applySanityToCONFIG(d) {
+  if (!d) return;
+  const stripType = (obj) => {
+    if (!obj) return obj;
+    const {_type, ...rest} = obj;
+    return rest;
+  };
+
+  // Site settings (brand, contact, chat, socials, peopleEnabled)
+  if (d.settings) {
+    if (d.settings.brand) Object.assign(CONFIG.brand, d.settings.brand);
+    if (d.settings.contact) Object.assign(CONFIG.contact, d.settings.contact);
+    if (d.settings.chat) Object.assign(CONFIG.chat, d.settings.chat);
+    if (d.settings.peopleEnabled !== undefined) CONFIG.peopleEnabled = d.settings.peopleEnabled;
+    if (d.settings.socialsGroup) CONFIG.socials.group = stripType(d.settings.socialsGroup);
+    if (d.settings.socialsLabel) CONFIG.socials.label = stripType(d.settings.socialsLabel);
+    if (d.settings.socialsMedia) CONFIG.socials.media = stripType(d.settings.socialsMedia);
+    if (d.settings.socialsTech) CONFIG.socials.tech = stripType(d.settings.socialsTech);
+  }
+
+  // Projects (rebuild array — preserves Sanity order)
+  if (d.projects?.length) {
+    CONFIG.projects = d.projects.map(p => ({
+      title: p.title,
+      tag: p.tag,
+      summary: p.summary,
+      cover: p.coverGradient || 1,
+      coverImage: sanityImageUrl(p.cover),
+      stats: (p.stats || []).map(s => ({label: s.label, value: s.value})),
+      socials: stripType(p.socials) || {},
+    }));
+  }
+  if (d.partners?.length) {
+    CONFIG.partners = d.partners.map(p => ({name: p.name, logo: sanityImageUrl(p.logo)}));
+  }
+  if (d.press?.length) {
+    CONFIG.press = d.press.map(p => ({outlet: p.outlet, title: p.title, date: p.date, url: p.url || '#'}));
+  }
+  if (d.personFounders?.length || d.personTeam?.length) {
+    CONFIG.people = {
+      founders: (d.personFounders || []).map(p => ({name: p.name, role: p.role, bio: p.bio, photo: sanityImageUrl(p.photo)})),
+      teamHeads: (d.personTeam || []).map(p => ({name: p.name, role: p.role, bio: p.bio, photo: sanityImageUrl(p.photo)})),
+    };
+  }
+  if (d.worksShows?.length) CONFIG.works.shows = d.worksShows.map(w => ({title: w.title, meta: w.meta}));
+  if (d.worksMusics?.length) CONFIG.works.musics = d.worksMusics.map(w => ({title: w.title, meta: w.meta}));
+  if (d.worksUpcoming?.length) CONFIG.works.upcoming = d.worksUpcoming.map(w => ({title: w.title, meta: w.meta}));
+}
+
+/* Re-run all CONFIG/I18N-driven render functions after Sanity content arrives. */
+function rerenderFromCMS() {
+  applyI18n();
+  applyConfig();
+  applyPeopleGate();
+  renderWorksFilter();
+  renderPartnersMarquee();
+  renderProjects();
+  renderPress();
+  renderPeople();
+}
+
 /* BOOT */
 applyI18n();
 updateLangToggle();
@@ -2563,6 +2844,15 @@ routeFromHash();
 initReveals();
 loadAll();
 initAnalytics();
+
+/* After initial paint with fallback content, sync from Sanity CMS. */
+fetchSanityContent()
+  .then((data) => {
+    applySanityToI18N(data);
+    applySanityToCONFIG(data);
+    rerenderFromCMS();
+  })
+  .catch((err) => console.warn('[Sanity] fetch failed, using inline fallback content', err));
 </script>
 
 </body>
