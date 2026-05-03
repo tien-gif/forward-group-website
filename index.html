@@ -616,6 +616,14 @@ body.feedback-mode [data-fb-id][data-fb-count]:not([data-fb-count="0"]) > .fb-ba
   aspect-ratio: 16 / 9; position: relative; overflow: hidden;
   display: flex; align-items: center; justify-content: center;
 }
+.project-card-cover img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: center;
+  z-index: 0;
+}
+.project-card-cover .placeholder-tag,
+.project-card-cover .logo-watermark { z-index: 1; }
 .project-card-cover.cv-1 { background: linear-gradient(135deg, #0541D6 0%, #213984 60%, #141414 100%); }
 .project-card-cover.cv-2 { background: linear-gradient(135deg, #213984 0%, #0541D6 50%, #1B1B1B 100%); }
 .project-card-cover.cv-3 { background: radial-gradient(circle at 30% 50%, #0541D6 0%, #213984 40%, #141414 90%); }
@@ -711,6 +719,13 @@ body.feedback-mode [data-fb-id][data-fb-count]:not([data-fb-count="0"]) > .fb-ba
 .people-card-team .photo {
   aspect-ratio: 1 / 1; background: linear-gradient(135deg, #213984 0%, #141414 100%);
   display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+}
+.people-card-founder .photo img,
+.people-card-team .photo img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: center;
 }
 .people-card-team .photo .logo-sym { width: 30%; height: 30%; opacity: 0.18; }
 .people-card-team .body { padding: 0.9rem 1.1rem 1.1rem; }
@@ -2269,7 +2284,10 @@ function renderPartnersMarquee() {
   }
   const cells = list.map(p => {
     const inner = p.logo
-      ? `<img src="${escapeHtml(p.logo)}" alt="${escapeHtml(p.name || '')}" style="height:40px;max-width:120px;object-fit:contain">`
+      ? `<img src="${escapeHtml(sanityImageUrl(p.logo, {h: 120, fit: 'max'}))}"
+              alt="${escapeHtml(p.name || '')}"
+              style="height:40px;max-width:120px;object-fit:contain"
+              loading="lazy">`
       : escapeHtml(p.name || '');
     return `<div class="partner-logo-cell">${inner}</div>`;
   }).join('');
@@ -2294,15 +2312,16 @@ function renderProjects() {
       .map(k => `<a href="${escapeHtml(p.socials[k])}" target="_blank" rel="noopener" class="social-icon" aria-label="${k}">${SOCIAL_ICONS[k] || ''}</a>`)
       .join('');
     const coverClass = p.coverImage ? '' : `cv-${p.cover || 1}`;
-    const coverStyle = p.coverImage
-      ? `style="background:url('${escapeHtml(p.coverImage)}') center/cover no-repeat"`
-      : '';
-    const coverInner = p.coverImage
-      ? ''
+    const coverContent = p.coverImage
+      ? `<img src="${escapeHtml(sanityImageUrl(p.coverImage, {w: 800, fit: 'crop'}))}"
+              srcset="${escapeHtml(sanityImageSrcset(p.coverImage, [400, 600, 800, 1200, 1600], {fit: 'crop'}))}"
+              sizes="(max-width: 767px) 90vw, (max-width: 1023px) 50vw, 33vw"
+              alt="${escapeHtml(tx(p.title))}"
+              loading="lazy">`
       : `<div class="placeholder-tag">${escapeHtml(t('placeholder.cover'))}</div><div class="logo-watermark"></div>`;
     return `
       <div class="project-card">
-        <div class="project-card-cover ${coverClass}" ${coverStyle}>${coverInner}</div>
+        <div class="project-card-cover ${coverClass}">${coverContent}</div>
         <div class="project-card-body">
           <div class="project-card-tag">${escapeHtml(tx(p.tag))}</div>
           <div class="project-card-title">${escapeHtml(tx(p.title))}</div>
@@ -2337,16 +2356,24 @@ function renderPeople() {
   const fGrid = document.getElementById('foundersGrid');
   const tGrid = document.getElementById('teamHeadsGrid');
   const ppl   = CONFIG.people || {};
-  const photoCover = (photo, placeholder) => {
+  const photoBlock = (photo, name, widths, sizes, placeholder) => {
     if (photo) {
-      return `<div class="photo" style="background:url('${escapeHtml(photo)}') center/cover no-repeat"></div>`;
+      return `
+        <div class="photo">
+          <img src="${escapeHtml(sanityImageUrl(photo, {w: widths[Math.floor(widths.length / 2)], fit: 'crop'}))}"
+               srcset="${escapeHtml(sanityImageSrcset(photo, widths, {fit: 'crop'}))}"
+               sizes="${sizes}"
+               alt="${escapeHtml(name || '')}"
+               loading="lazy">
+        </div>`;
     }
     return `<div class="photo">${placeholder}</div>`;
   };
   if (fGrid) {
     fGrid.innerHTML = (ppl.founders || []).map(p => `
       <div class="people-card-founder">
-        ${photoCover(p.photo, `<div class="placeholder-tag">${escapeHtml(t('placeholder.photo'))}</div><span class="logo-sym"></span>`)}
+        ${photoBlock(p.photo, p.name, [500, 800, 1200, 1600], '(max-width: 767px) 90vw, 50vw',
+          `<div class="placeholder-tag">${escapeHtml(t('placeholder.photo'))}</div><span class="logo-sym"></span>`)}
         <div class="body">
           <div class="role">${escapeHtml(tx(p.role))}</div>
           <div class="name">${escapeHtml(p.name || '')}</div>
@@ -2358,7 +2385,8 @@ function renderPeople() {
   if (tGrid) {
     tGrid.innerHTML = (ppl.teamHeads || []).map(p => `
       <div class="people-card-team">
-        ${photoCover(p.photo, `<span class="logo-sym"></span>`)}
+        ${photoBlock(p.photo, p.name, [300, 500, 800], '(max-width: 767px) 50vw, 25vw',
+          `<span class="logo-sym"></span>`)}
         <div class="body">
           <div class="role">${escapeHtml(tx(p.role))}</div>
           <div class="name">${escapeHtml(p.name || '')}</div>
@@ -2602,13 +2630,28 @@ async function fetchSanityContent() {
   return json.result;
 }
 
-/* Build a Sanity image CDN URL from a `{asset: {_ref: 'image-...-dims-format'}}` shape. */
-function sanityImageUrl(image) {
+/* Build a Sanity image CDN URL from a `{asset: {_ref: 'image-...-dims-format'}}` shape.
+   Supported opts: w (width px), h (height px), fit ('crop'|'max'|...), q (quality 1-100).
+   Always sends auto=format so Sanity serves WebP/AVIF when the browser supports it. */
+function sanityImageUrl(image, opts = {}) {
   if (!image?.asset?._ref) return null;
   const parts = image.asset._ref.split('-');
   if (parts.length < 4) return null;
   const [, assetId, dims, format] = parts;
-  return `https://cdn.sanity.io/images/${SANITY_PROJECT_ID}/${SANITY_DATASET}/${assetId}-${dims}.${format}`;
+  let url = `https://cdn.sanity.io/images/${SANITY_PROJECT_ID}/${SANITY_DATASET}/${assetId}-${dims}.${format}`;
+  const params = ['auto=format'];
+  if (opts.w) params.push(`w=${opts.w}`);
+  if (opts.h) params.push(`h=${opts.h}`);
+  if (opts.fit) params.push(`fit=${opts.fit}`);
+  if (opts.q) params.push(`q=${opts.q}`);
+  return url + '?' + params.join('&');
+}
+
+/* Build a `srcset` string for responsive <img> — one URL per width.
+   Browser picks the best size based on viewport + DPR, given the `sizes` attribute. */
+function sanityImageSrcset(image, widths, opts = {}) {
+  if (!image?.asset?._ref) return null;
+  return widths.map((w) => `${sanityImageUrl(image, {...opts, w})} ${w}w`).join(', ');
 }
 
 /* Mutate I18N in-place with values from Sanity. */
@@ -2786,28 +2829,28 @@ function applySanityToCONFIG(d) {
     if (d.settings.socialsTech) CONFIG.socials.tech = stripType(d.settings.socialsTech);
   }
 
-  // Projects (rebuild array — preserves Sanity order)
+  // Projects — keep raw image objects so render functions can request opt-sized URLs
   if (d.projects?.length) {
     CONFIG.projects = d.projects.map(p => ({
       title: p.title,
       tag: p.tag,
       summary: p.summary,
       cover: p.coverGradient || 1,
-      coverImage: sanityImageUrl(p.cover),
+      coverImage: p.cover || null,  // raw {asset:{_ref}} object — render builds URL with size opts
       stats: (p.stats || []).map(s => ({label: s.label, value: s.value})),
       socials: stripType(p.socials) || {},
     }));
   }
   if (d.partners?.length) {
-    CONFIG.partners = d.partners.map(p => ({name: p.name, logo: sanityImageUrl(p.logo)}));
+    CONFIG.partners = d.partners.map(p => ({name: p.name, logo: p.logo || null}));
   }
   if (d.press?.length) {
     CONFIG.press = d.press.map(p => ({outlet: p.outlet, title: p.title, date: p.date, url: p.url || '#'}));
   }
   if (d.personFounders?.length || d.personTeam?.length) {
     CONFIG.people = {
-      founders: (d.personFounders || []).map(p => ({name: p.name, role: p.role, bio: p.bio, photo: sanityImageUrl(p.photo)})),
-      teamHeads: (d.personTeam || []).map(p => ({name: p.name, role: p.role, bio: p.bio, photo: sanityImageUrl(p.photo)})),
+      founders: (d.personFounders || []).map(p => ({name: p.name, role: p.role, bio: p.bio, photo: p.photo || null})),
+      teamHeads: (d.personTeam || []).map(p => ({name: p.name, role: p.role, bio: p.bio, photo: p.photo || null})),
     };
   }
   if (d.worksShows?.length) CONFIG.works.shows = d.worksShows.map(w => ({title: w.title, meta: w.meta}));
