@@ -362,100 +362,6 @@ select.input {
 .chat-send svg { width: 16px; height: 16px; }
 .chat-disclaimer { font-size: 0.68rem; color: var(--dark-grey); padding: 0 1rem 0.7rem; text-align: center; line-height: 1.35; }
 
-/* ===== FEEDBACK SYSTEM (bottom-LEFT, chat takes bottom-right) ===== */
-[data-fb-id] { position: relative; }
-body.feedback-mode [data-fb-id] {
-  outline: 1px dashed rgba(5, 65, 214, 0.35);
-  outline-offset: 4px; cursor: pointer;
-  transition: outline-color 0.2s ease, background 0.2s ease;
-  border-radius: 4px;
-}
-body.feedback-mode [data-fb-id]:hover { outline: 1.5px solid var(--blue-main); background: rgba(5, 65, 214, 0.06); }
-.fb-badge {
-  position: absolute; top: -10px; right: -10px;
-  display: none; width: 24px; height: 24px; border-radius: 50%;
-  background: var(--blue-main); color: white;
-  font-size: 0.75rem; font-weight: 600;
-  align-items: center; justify-content: center;
-  box-shadow: 0 4px 16px var(--blue-glow);
-  z-index: 40; pointer-events: none; font-family: 'Outfit', sans-serif;
-}
-body.feedback-mode [data-fb-id][data-fb-count]:not([data-fb-count="0"]) > .fb-badge { display: flex; }
-
-.fb-toolbar { position: fixed; bottom: 1.5rem; left: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem; z-index: 200; }
-.fb-btn {
-  display: inline-flex; align-items: center; gap: 0.6rem;
-  padding: 0.7rem 1.1rem; border-radius: 999px;
-  background: var(--bg-card); border: 1px solid var(--border);
-  color: var(--white-blue);
-  font-family: 'Outfit', sans-serif; font-weight: 500; font-size: 0.85rem;
-  cursor: pointer; transition: all 0.25s ease;
-  white-space: nowrap; backdrop-filter: blur(10px);
-}
-.fb-btn:hover { border-color: var(--blue-main); transform: translateY(-1px); }
-.fb-btn.active { background: var(--blue-main); border-color: var(--blue-main); color: white; box-shadow: 0 8px 24px var(--blue-glow); }
-.fb-btn .fb-count-pill { background: rgba(255,255,255,0.2); padding: 1px 7px; border-radius: 999px; font-size: 0.7rem; font-weight: 600; margin-left: 0.2rem; }
-.fb-btn:not(.active) .fb-count-pill { background: var(--blue-main); color: white; }
-
-.fb-popover {
-  position: fixed; z-index: 250;
-  width: min(380px, calc(100vw - 2rem));
-  background: var(--bg-card); border: 1px solid var(--border-strong);
-  border-radius: 18px; padding: 1.25rem;
-  box-shadow: 0 24px 64px rgba(0,0,0,0.6), 0 0 0 1px rgba(5, 65, 214, 0.2);
-  display: none; flex-direction: column; gap: 0.85rem;
-  font-family: 'Outfit', sans-serif;
-  animation: fb-pop-in 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
-@keyframes fb-pop-in { from { opacity: 0; transform: scale(0.95) translateY(-6px); } to { opacity: 1; transform: scale(1) translateY(0); } }
-.fb-popover.open { display: flex; }
-.fb-pop-header { display: flex; justify-content: space-between; align-items: center; }
-.fb-pop-title { font-weight: 600; font-size: 0.95rem; color: var(--white-blue); }
-.fb-pop-close { background: transparent; border: none; color: var(--light-grey); cursor: pointer; padding: 4px 8px; font-size: 1.2rem; line-height: 1; }
-.fb-pop-close:hover { color: var(--white-blue); }
-.fb-comment-list { display: flex; flex-direction: column; gap: 0.55rem; max-height: 200px; overflow-y: auto; }
-.fb-comment {
-  background: var(--bg-soft); border: 1px solid var(--border);
-  padding: 0.7rem 0.85rem; border-radius: 10px;
-  display: flex; justify-content: space-between; gap: 0.5rem;
-  font-size: 0.85rem; color: var(--white-blue); line-height: 1.45;
-}
-.fb-comment-text { flex: 1; }
-.fb-comment-meta { font-size: 0.7rem; color: var(--dark-grey); margin-top: 0.3rem; }
-.fb-comment-delete { background: transparent; border: none; color: var(--dark-grey); cursor: pointer; padding: 0; font-size: 0.95rem; flex-shrink: 0; align-self: flex-start; }
-.fb-comment-delete:hover { color: #ff5a5a; }
-.fb-textarea {
-  width: 100%; background: var(--bg-soft);
-  border: 1px solid var(--border); border-radius: 10px;
-  padding: 0.7rem 0.85rem; color: var(--white-blue);
-  font-family: 'Outfit', sans-serif; font-size: 0.9rem;
-  resize: vertical; min-height: 70px; outline: none;
-  transition: border-color 0.2s;
-}
-.fb-textarea:focus { border-color: var(--blue-main); }
-.fb-pop-actions { display: flex; gap: 0.5rem; justify-content: flex-end; }
-.fb-save { background: var(--blue-main); color: white; border: none; padding: 0.5rem 1rem; border-radius: 999px; font-weight: 500; font-size: 0.85rem; cursor: pointer; font-family: 'Outfit', sans-serif; }
-.fb-save:hover { background: #0E4FFF; }
-
-.fb-drawer {
-  position: fixed; top: 0; left: 0; bottom: 0;
-  width: min(440px, 100vw);
-  background: var(--bg-soft); border-right: 1px solid var(--border-strong);
-  z-index: 220; transform: translateX(-100%);
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  overflow-y: auto; font-family: 'Outfit', sans-serif;
-}
-.fb-drawer.open { transform: translateX(0); }
-.fb-drawer-header { position: sticky; top: 0; z-index: 1; background: var(--bg-soft); border-bottom: 1px solid var(--border); padding: 1.25rem 1.5rem; display: flex; justify-content: space-between; align-items: center; }
-.fb-drawer-title { font-weight: 600; font-size: 1.1rem; }
-.fb-drawer-body { padding: 1rem 1.5rem 2rem; }
-.fb-drawer-empty { color: var(--light-grey); font-size: 0.9rem; padding: 2rem 0; text-align: center; }
-.fb-drawer-section { margin-bottom: 1.5rem; }
-.fb-drawer-section-title { font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--light-grey); margin-bottom: 0.6rem; font-weight: 500; }
-.fb-drawer-actions { position: sticky; bottom: 0; background: var(--bg-soft); border-top: 1px solid var(--border); padding: 1rem 1.5rem; display: flex; gap: 0.5rem; }
-.fb-clear { background: transparent; color: #ff7a7a; border: 1px solid var(--border); padding: 0.65rem 1rem; border-radius: 999px; font-weight: 500; font-size: 0.85rem; cursor: pointer; font-family: 'Outfit', sans-serif; }
-.fb-clear:hover { border-color: #ff7a7a; }
-
 .fb-toast {
   position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%) translateY(100px);
   background: var(--blue-main); color: white;
@@ -467,22 +373,7 @@ body.feedback-mode [data-fb-id][data-fb-count]:not([data-fb-count="0"]) > .fb-ba
 }
 .fb-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-.fb-hint {
-  position: fixed; bottom: calc(1.5rem + 200px); left: 1.5rem;
-  max-width: 280px; padding: 0.85rem 1rem;
-  background: var(--blue-main); color: white;
-  border-radius: 14px; font-family: 'Outfit', sans-serif;
-  font-size: 0.85rem; line-height: 1.45;
-  z-index: 199; box-shadow: 0 12px 32px var(--blue-glow);
-  display: none;
-}
-.fb-hint.show { display: block; animation: rise 0.5s ease backwards; }
-.fb-hint::after { content: ''; position: absolute; bottom: -6px; left: 30px; width: 12px; height: 12px; background: var(--blue-main); transform: rotate(45deg); }
-
 @media (max-width: 640px) {
-  .fb-toolbar { bottom: 1rem; left: 1rem; }
-  .fb-btn { font-size: 0.8rem; padding: 0.6rem 0.95rem; }
-  .fb-hint { left: 1rem; max-width: 240px; }
   .chat-widget { bottom: 1rem; right: 1rem; }
 }
 
@@ -991,8 +882,8 @@ body.feedback-mode [data-fb-id][data-fb-count]:not([data-fb-count="0"]) > .fb-ba
 <body>
 
 <!-- ====== NAV ====== -->
-<nav class="fixed top-0 left-0 right-0 z-40 backdrop-blur-md" data-fb-id="nav" data-fb-name="Navigation Bar" style="background: rgba(20,20,20,0.78); border-bottom: 1px solid var(--border);">
-  <span class="fb-badge"></span>
+<nav class="fixed top-0 left-0 right-0 z-40 backdrop-blur-md" style="background: rgba(20,20,20,0.78); border-bottom: 1px solid var(--border);">
+  
   <div class="max-w-[1400px] mx-auto px-6 lg:px-12 py-5 flex items-center justify-between gap-4">
     <a href="#home" class="logo-mark" data-route>
       <span class="logo-sym logo-sym-sm"></span>
@@ -1053,8 +944,8 @@ body.feedback-mode [data-fb-id][data-fb-count]:not([data-fb-count="0"]) > .fb-ba
 <main data-page="home">
 
 <!-- HERO -->
-<section class="relative min-h-screen flex flex-col justify-end pb-16 pt-32 px-6 lg:px-12 max-w-[1400px] mx-auto" data-fb-id="hero" data-fb-name="Hero Section">
-  <span class="fb-badge"></span>
+<section class="relative min-h-screen flex flex-col justify-end pb-16 pt-32 px-6 lg:px-12 max-w-[1400px] mx-auto">
+  
   <div class="hero-glow"></div>
   <div class="relative z-10">
     <div class="rise flex items-center gap-3 text-xs lg:text-sm text-light-grey mb-10" style="animation-delay: 0.15s;">
@@ -1091,8 +982,8 @@ body.feedback-mode [data-fb-id][data-fb-count]:not([data-fb-count="0"]) > .fb-ba
 </section>
 
 <!-- TICKER -->
-<div class="border-y py-5 lg:py-6 overflow-hidden fade" data-fb-id="ticker" data-fb-name="Ticker Bar" style="border-color: var(--border); animation-delay: 1s;">
-  <span class="fb-badge"></span>
+<div class="border-y py-5 lg:py-6 overflow-hidden fade" style="border-color: var(--border); animation-delay: 1s;">
+  
   <div class="marquee-track flex gap-12 whitespace-nowrap">
     <span class="font-display font-medium text-xl lg:text-2xl text-light-grey flex items-center gap-12 pr-12">
       Forward Group <span class="logo-sym logo-sym-tick"></span>
@@ -1120,23 +1011,23 @@ body.feedback-mode [data-fb-id][data-fb-count]:not([data-fb-count="0"]) > .fb-ba
 <!-- ABOUT -->
 <section id="about" class="py-14 lg:py-24 px-6 lg:px-12 max-w-[1400px] mx-auto">
   <div class="grid md:grid-cols-12 gap-10 lg:gap-12">
-    <div class="md:col-span-5 reveal" data-fb-id="about-headline" data-fb-name="About Headline">
-      <span class="fb-badge"></span>
+    <div class="md:col-span-5 reveal">
+      
       <div class="tag" data-i18n="about.tag">01 — About</div>
       <h2 class="font-display font-medium text-4xl lg:text-6xl leading-none tracking-tight">
         <span data-i18n="about.headline.1">Two crafts.</span><br>
         <span class="font-italic-serif" style="color: var(--blue-main);" data-i18n="about.headline.2">One discipline.</span>
       </h2>
     </div>
-    <div class="md:col-span-6 md:col-start-7 space-y-6 text-base lg:text-lg text-light-grey leading-relaxed reveal" data-fb-id="about-body" data-fb-name="About Body Copy">
-      <span class="fb-badge"></span>
+    <div class="md:col-span-6 md:col-start-7 space-y-6 text-base lg:text-lg text-light-grey leading-relaxed reveal">
+      
       <p data-i18n="about.body.1">Forward Group operates at the intersection of two industries that rarely speak the same language — music/media and finance — and translates between them with precision.</p>
       <p data-i18n="about.body.2">On one side, we run a transparent and passionate label: acquiring repertoire, publishing, royalties handling, and amplifying artists with the editorial care of a boutique imprint and the reach of a global distribution network.</p>
       <p data-i18n="about.body.3">On the other, we build fintech: payment rails, royalty accounting, and capital products engineered to move money the way music actually moves — fast, attributed, and traceable to the source.</p>
     </div>
   </div>
-  <div class="mt-12 lg:mt-20 grid grid-cols-2 md:grid-cols-4 gap-8 lg:gap-6 border-t pt-10 lg:pt-14 reveal" data-fb-id="about-stats" data-fb-name="About Stats" style="border-color: var(--border);">
-    <span class="fb-badge"></span>
+  <div class="mt-12 lg:mt-20 grid grid-cols-2 md:grid-cols-4 gap-8 lg:gap-6 border-t pt-10 lg:pt-14 reveal" style="border-color: var(--border);">
+    
     <div class="about-stat-cell"><div class="stat-num text-blue">+50</div><div class="text-light-grey mt-3 text-xs lg:text-sm uppercase tracking-[0.15em]" data-i18n="about.stat.1">Artists signed</div></div>
     <div class="about-stat-cell"><div class="stat-num">12M</div><div class="text-light-grey mt-3 text-xs lg:text-sm uppercase tracking-[0.15em]" data-i18n="about.stat.2">Streams routed</div></div>
     <div class="about-stat-cell"><div class="stat-num">99.8<span class="text-blue">%</span></div><div class="text-light-grey mt-3 text-xs lg:text-sm uppercase tracking-[0.15em]" data-i18n="about.stat.3">Settlement accuracy</div></div>
@@ -1146,8 +1037,8 @@ body.feedback-mode [data-fb-id][data-fb-count]:not([data-fb-count="0"]) > .fb-ba
 
 <!-- SERVICES -->
 <section id="services" class="py-12 lg:py-20 px-6 lg:px-12 max-w-[1400px] mx-auto">
-  <div class="mb-10 lg:mb-12 max-w-3xl reveal" data-fb-id="services-intro" data-fb-name="Services Intro">
-    <span class="fb-badge"></span>
+  <div class="mb-10 lg:mb-12 max-w-3xl reveal">
+    
     <div class="tag" data-i18n="services.tag">02 — Divisions</div>
     <h2 class="font-display font-medium text-4xl lg:text-6xl leading-none tracking-tight">
       <span data-i18n="services.headline.1">What we</span> <span class="font-italic-serif" style="color: var(--blue-main);" data-i18n="services.headline.2">do.</span>
@@ -1156,8 +1047,8 @@ body.feedback-mode [data-fb-id][data-fb-count]:not([data-fb-count="0"]) > .fb-ba
   <div class="mobile-carousel-wrap">
     <button class="carousel-arrow carousel-arrow-prev" data-carousel-prev aria-label="Previous" type="button">‹</button>
     <div class="services-grid grid md:grid-cols-2 gap-5 lg:gap-6">
-      <div class="service-card reveal" data-fb-id="services-music" data-fb-name="Services — Forward Label">
-        <span class="fb-badge"></span>
+      <div class="service-card reveal">
+        
         <div class="num">/ Forward Label</div>
         <h3 class="font-display font-medium text-2xl lg:text-4xl mt-5 mb-4 leading-tight" data-i18n="services.label.title">A label built for artists who own their masters.</h3>
         <p class="text-light-grey mb-7 leading-relaxed" data-i18n="services.label.body">From signing to mastering to global release — full-stack label services designed around the artist, not the catalog.</p>
@@ -1168,8 +1059,8 @@ body.feedback-mode [data-fb-id][data-fb-count]:not([data-fb-count="0"]) > .fb-ba
           <li class="flex gap-3"><span class="text-blue mt-1">▸</span> <span data-i18n="services.label.bullet.4">Marketing and audience strategy</span></li>
         </ul>
       </div>
-      <div class="service-card reveal" data-fb-id="services-fintech" data-fb-name="Services — Forward Tech">
-        <span class="fb-badge"></span>
+      <div class="service-card reveal">
+        
         <div class="num">/ Forward Tech</div>
         <h3 class="font-display font-medium text-2xl lg:text-4xl mt-5 mb-4 leading-tight" data-i18n="services.tech.title">Financial infrastructure for the music economy.</h3>
         <p class="text-light-grey mb-7 leading-relaxed" data-i18n="services.tech.body">Payment rails, royalty engines, and capital products engineered for an industry where every stream is a micro-transaction.</p>
@@ -1186,8 +1077,8 @@ body.feedback-mode [data-fb-id][data-fb-count]:not([data-fb-count="0"]) > .fb-ba
 </section>
 
 <!-- ====== HOMEPAGE PARTNERS (PC only — hidden on mobile) ====== -->
-<section class="home-partners-section py-12 lg:py-20 px-6 lg:px-12 max-w-[1400px] mx-auto" data-fb-id="home-partners" data-fb-name="Home — Partners">
-  <span class="fb-badge"></span>
+<section class="home-partners-section py-12 lg:py-20 px-6 lg:px-12 max-w-[1400px] mx-auto">
+  
   <div class="grid md:grid-cols-12 gap-10 reveal mb-10">
     <div class="md:col-span-5">
       <div class="tag" data-i18n="works.partners.tag">/ 01 — Our partners</div>
@@ -1205,8 +1096,8 @@ body.feedback-mode [data-fb-id][data-fb-count]:not([data-fb-count="0"]) > .fb-ba
 <!-- CONTACT -->
 <section id="contact" class="py-14 lg:py-24 px-6 lg:px-12 max-w-[1400px] mx-auto">
   <div class="grid md:grid-cols-12 gap-12">
-    <div class="md:col-span-6 reveal" data-fb-id="contact-info" data-fb-name="Contact — Info">
-      <span class="fb-badge"></span>
+    <div class="md:col-span-6 reveal">
+      
       <div class="tag" data-i18n="contact.tag">03 — Contact</div>
       <h2 class="font-display font-medium text-5xl lg:text-7xl leading-none tracking-tight mb-8">
         <span data-i18n="contact.headline.1">Move</span><br>
@@ -1230,8 +1121,8 @@ body.feedback-mode [data-fb-id][data-fb-count]:not([data-fb-count="0"]) > .fb-ba
         </div>
       </div>
     </div>
-    <form class="md:col-span-6 md:col-start-7 reveal" data-fb-id="contact-form" data-fb-name="Contact — Form" onsubmit="event.preventDefault(); showToast('Form submitted (placeholder — connect to your backend)');">
-      <span class="fb-badge"></span>
+    <form class="md:col-span-6 md:col-start-7 reveal" onsubmit="event.preventDefault(); showToast('Form submitted (placeholder — connect to your backend)');">
+      
       <div class="mb-3"><label class="text-xs uppercase tracking-[0.2em] text-light-grey" data-i18n="form.name">Name</label><input type="text" class="input" data-i18n-attr="placeholder" data-i18n-key="form.name.placeholder" placeholder="Your name" required></div>
       <div class="mb-3"><label class="text-xs uppercase tracking-[0.2em] text-light-grey" data-i18n="form.email">Email</label><input type="email" class="input" data-i18n-attr="placeholder" data-i18n-key="form.email.placeholder" placeholder="you@company.com" required></div>
       <div class="mb-3">
@@ -1257,8 +1148,8 @@ body.feedback-mode [data-fb-id][data-fb-count]:not([data-fb-count="0"]) > .fb-ba
 <!-- ====== PAGE: WORKS ====== -->
 <main data-page="works" style="display:none;">
 
-<section class="pt-36 pb-12 lg:pb-16 px-6 lg:px-12 max-w-[1400px] mx-auto" data-fb-id="works-hero" data-fb-name="Works — Hero">
-  <span class="fb-badge"></span>
+<section class="pt-36 pb-12 lg:pb-16 px-6 lg:px-12 max-w-[1400px] mx-auto">
+  
   <div class="hero-glow" style="top: 5%; right: -10%;"></div>
   <div class="tag rise" data-i18n="works.tag">Works — what we've built</div>
   <h1 class="font-display font-medium text-5xl lg:text-8xl leading-none tracking-tight rise" style="animation-delay: 0.15s;">
@@ -1269,8 +1160,8 @@ body.feedback-mode [data-fb-id][data-fb-count]:not([data-fb-count="0"]) > .fb-ba
     A snapshot of projects we've produced, soundtracks we've acquired, partners moving alongside us, and what's coming next.
   </p>
 
-  <div class="mt-12 reveal" data-fb-id="works-browse" data-fb-name="Works — Browse Dropdown">
-    <span class="fb-badge"></span>
+  <div class="mt-12 reveal">
+    
     <div class="works-dropdown">
       <span class="works-dropdown-label" data-i18n="works.browse">Browse</span>
       <select class="works-dropdown-select" id="worksFilterSelect" aria-label="Filter works">
@@ -1283,8 +1174,8 @@ body.feedback-mode [data-fb-id][data-fb-count]:not([data-fb-count="0"]) > .fb-ba
   </div>
 </section>
 
-<section class="works-section px-6 lg:px-12 max-w-[1400px] mx-auto" data-fb-id="works-partners" data-fb-name="Works — Partners">
-  <span class="fb-badge"></span>
+<section class="works-section px-6 lg:px-12 max-w-[1400px] mx-auto">
+  
   <div class="grid md:grid-cols-12 gap-10 reveal mb-10">
     <div class="md:col-span-5">
       <div class="tag" data-i18n="works.partners.tag">/ 01 — Our partners</div>
@@ -1299,8 +1190,8 @@ body.feedback-mode [data-fb-id][data-fb-count]:not([data-fb-count="0"]) > .fb-ba
   </div>
 </section>
 
-<section class="works-section px-6 lg:px-12 max-w-[1400px] mx-auto" data-fb-id="works-projects" data-fb-name="Works — Projects">
-  <span class="fb-badge"></span>
+<section class="works-section px-6 lg:px-12 max-w-[1400px] mx-auto">
+  
   <div class="grid md:grid-cols-12 gap-10 reveal mb-10 lg:mb-14">
     <div class="md:col-span-5">
       <div class="tag" data-i18n="works.projects.tag">/ 02 — Projects we've produced</div>
@@ -1318,15 +1209,15 @@ body.feedback-mode [data-fb-id][data-fb-count]:not([data-fb-count="0"]) > .fb-ba
     <button class="carousel-arrow carousel-arrow-next" data-carousel-next aria-label="Next" type="button">›</button>
   </div>
 
-  <div class="press-strip reveal" data-fb-id="works-press" data-fb-name="Works — In the news">
-    <span class="fb-badge"></span>
+  <div class="press-strip reveal">
+    
     <div class="press-strip-label" data-i18n="works.press.label">In the news</div>
     <div class="press-list" id="pressList"></div>
   </div>
 </section>
 
-<section class="works-section px-6 lg:px-12 max-w-[1400px] mx-auto" data-fb-id="works-soundtracks" data-fb-name="Works — Soundtracks">
-  <span class="fb-badge"></span>
+<section class="works-section px-6 lg:px-12 max-w-[1400px] mx-auto">
+  
   <div class="grid md:grid-cols-12 gap-10 reveal">
     <div class="md:col-span-5 flex flex-col justify-center order-2 md:order-1">
       <div class="tag" data-i18n="works.soundtracks.tag">/ 03 — Soundtracks we've acquired</div>
@@ -1343,8 +1234,8 @@ body.feedback-mode [data-fb-id][data-fb-count]:not([data-fb-count="0"]) > .fb-ba
   </div>
 </section>
 
-<section class="works-section px-6 lg:px-12 max-w-[1400px] mx-auto" data-fb-id="works-upcoming" data-fb-name="Works — Upcoming">
-  <span class="fb-badge"></span>
+<section class="works-section px-6 lg:px-12 max-w-[1400px] mx-auto">
+  
   <div class="grid md:grid-cols-12 gap-10 reveal">
     <div class="md:col-span-5 flex flex-col justify-center order-2 md:order-1">
       <div class="tag" data-i18n="works.upcoming.tag">/ 04 — Upcoming</div>
@@ -1392,8 +1283,8 @@ body.feedback-mode [data-fb-id][data-fb-count]:not([data-fb-count="0"]) > .fb-ba
 </main>
 
 <!-- ====== FOOTER ====== -->
-<footer class="border-t pt-14 lg:pt-16 pb-10 px-6 lg:px-12 max-w-[1400px] mx-auto mt-16" data-fb-id="footer" data-fb-name="Footer" style="border-color: var(--border);">
-  <span class="fb-badge"></span>
+<footer class="border-t pt-14 lg:pt-16 pb-10 px-6 lg:px-12 max-w-[1400px] mx-auto mt-16" style="border-color: var(--border);">
+  
   <div class="grid md:grid-cols-2 gap-8 items-start mb-12 lg:mb-16">
     <div>
       <a href="#home" class="logo-mark" data-route style="font-size: 1.4rem;">
@@ -1471,24 +1362,6 @@ body.feedback-mode [data-fb-id][data-fb-count]:not([data-fb-count="0"]) > .fb-ba
   </div>
 </div>
 
-<!-- ====== FEEDBACK OVERLAY ====== -->
-<div class="fb-toolbar" id="fbToolbar">
-  <button class="fb-btn" id="fbToggle" title="Toggle feedback mode"><span id="fbToggleIcon">💬</span><span id="fbToggleLabel">Feedback Mode</span></button>
-  <button class="fb-btn" id="fbViewAll" style="display:none;" title="View all feedback">📋 Review <span class="fb-count-pill" id="fbTotalPill">0</span></button>
-  <button class="fb-btn" id="fbExport" style="display:none;" title="Copy all feedback to clipboard">📤 Export</button>
-</div>
-<div class="fb-hint" id="fbHint"><strong>Click any section</strong> to leave a comment. Comments save automatically and persist across sessions.</div>
-<div class="fb-popover" id="fbPopover">
-  <div class="fb-pop-header"><div class="fb-pop-title" id="fbPopTitle">Section</div><button class="fb-pop-close" id="fbPopClose">×</button></div>
-  <div class="fb-comment-list" id="fbCommentList"></div>
-  <textarea class="fb-textarea" id="fbInput" placeholder="What should change about this section?"></textarea>
-  <div class="fb-pop-actions"><button class="fb-save" id="fbSave">Save comment</button></div>
-</div>
-<div class="fb-drawer" id="fbDrawer">
-  <div class="fb-drawer-header"><div class="fb-drawer-title">All feedback</div><button class="fb-pop-close" id="fbDrawerClose">×</button></div>
-  <div class="fb-drawer-body" id="fbDrawerBody"></div>
-  <div class="fb-drawer-actions"><button class="fb-save" id="fbDrawerExport" style="flex:1;">📤 Export to clipboard</button><button class="fb-clear" id="fbClearAll">Clear all</button></div>
-</div>
 <div class="fb-toast" id="fbToast">Saved</div>
 
 <script>
@@ -2004,251 +1877,13 @@ chatSend.addEventListener('click', sendAiMessage);
 chatInput.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendAiMessage(); } });
 
 /* ============================================================================
-   FEEDBACK STORAGE & UI
-   ============================================================================ */
-const KEY_PREFIX = 'fwd-fb:';
-const KEY_INDEX  = 'fwd-fb-index';
-let mem = {};
-let memIndex = [];
-
-async function storageGet(key)    { try { const r = await window.storage.get(key); return r ? r.value : null; } catch { return null; } }
-async function storageSet(key, v) { try { await window.storage.set(key, v); } catch (e) { console.warn('storage.set failed', e); } }
-async function storageDelete(key) { try { await window.storage.delete(key); } catch (e) {} }
-
-async function loadAll() {
-  const idxRaw = await storageGet(KEY_INDEX);
-  if (idxRaw) { try { memIndex = JSON.parse(idxRaw) || []; } catch { memIndex = []; } }
-  for (const sectionId of memIndex) {
-    const raw = await storageGet(KEY_PREFIX + sectionId);
-    if (raw) { try { mem[sectionId] = JSON.parse(raw) || []; } catch { mem[sectionId] = []; } }
-  }
-  refreshAllBadges(); refreshTotal();
-}
-async function saveSection(sectionId) {
-  const arr = mem[sectionId] || [];
-  if (arr.length === 0) {
-    delete mem[sectionId];
-    memIndex = memIndex.filter(s => s !== sectionId);
-    await storageDelete(KEY_PREFIX + sectionId);
-  } else {
-    if (!memIndex.includes(sectionId)) memIndex.push(sectionId);
-    await storageSet(KEY_PREFIX + sectionId, JSON.stringify(arr));
-  }
-  await storageSet(KEY_INDEX, JSON.stringify(memIndex));
-}
-function commentsFor(id) { return mem[id] || []; }
-function totalCount() { return Object.values(mem).reduce((s, a) => s + a.length, 0); }
-function refreshBadge(sectionId) {
-  const el = document.querySelector(`[data-fb-id="${sectionId}"]`);
-  if (!el) return;
-  const count = commentsFor(sectionId).length;
-  el.setAttribute('data-fb-count', String(count));
-  const badge = el.querySelector(':scope > .fb-badge');
-  if (badge) badge.textContent = count > 0 ? String(count) : '';
-}
-function refreshAllBadges() { document.querySelectorAll('[data-fb-id]').forEach(el => refreshBadge(el.dataset.fbId)); }
-function refreshTotal() {
-  const total = totalCount();
-  document.getElementById('fbTotalPill').textContent = String(total);
-  document.getElementById('fbViewAll').style.display = total > 0 ? '' : 'none';
-  document.getElementById('fbExport').style.display  = total > 0 ? '' : 'none';
-}
-
-const toggleBtn  = document.getElementById('fbToggle');
-const toggleIcon = document.getElementById('fbToggleIcon');
-const toggleLabel= document.getElementById('fbToggleLabel');
-const hintEl     = document.getElementById('fbHint');
-let feedbackMode = false;
-function setFeedbackMode(on) {
-  feedbackMode = on;
-  document.body.classList.toggle('feedback-mode', on);
-  toggleBtn.classList.toggle('active', on);
-  toggleLabel.textContent = on ? 'Exit feedback' : 'Feedback Mode';
-  toggleIcon.textContent = on ? '✕' : '💬';
-  if (on) { hintEl.classList.add('show'); setTimeout(() => hintEl.classList.remove('show'), 6000); }
-  else { closePopover(); hintEl.classList.remove('show'); }
-}
-toggleBtn.addEventListener('click', () => setFeedbackMode(!feedbackMode));
-
-const popover = document.getElementById('fbPopover');
-const popTitle = document.getElementById('fbPopTitle');
-const popClose = document.getElementById('fbPopClose');
-const commentList = document.getElementById('fbCommentList');
-const fbInput = document.getElementById('fbInput');
-const fbSave  = document.getElementById('fbSave');
-let activeSectionId = null;
-let activeSectionName = null;
-
-function positionPopover(targetEl) {
-  const r = targetEl.getBoundingClientRect();
-  const popW = Math.min(380, window.innerWidth - 32);
-  const margin = 12;
-  let top = r.bottom + margin;
-  let left = r.left;
-  if (left + popW > window.innerWidth - 16) left = window.innerWidth - popW - 16;
-  if (left < 16) left = 16;
-  const popH = 280;
-  if (top + popH > window.innerHeight - 16) top = Math.max(16, r.top - popH - margin);
-  popover.style.top  = top + 'px';
-  popover.style.left = left + 'px';
-}
-function escapeHtml(s) {
-  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/\n/g, '<br>');
-}
-function formatTs(ts) {
-  const d = new Date(ts);
-  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-}
-function renderComments() {
-  const arr = commentsFor(activeSectionId);
-  if (arr.length === 0) {
-    commentList.innerHTML = '<div style="color: var(--dark-grey); font-size: 0.85rem; padding: 0.4rem 0;">No comments yet.</div>';
-    return;
-  }
-  commentList.innerHTML = arr.map(c => `
-    <div class="fb-comment">
-      <div class="fb-comment-text">${escapeHtml(c.text)}<div class="fb-comment-meta">${formatTs(c.ts)}</div></div>
-      <button class="fb-comment-delete" data-id="${c.id}" title="Delete">🗑</button>
-    </div>
-  `).join('');
-  commentList.querySelectorAll('.fb-comment-delete').forEach(btn => {
-    btn.addEventListener('click', async (e) => {
-      const cid = e.currentTarget.dataset.id;
-      mem[activeSectionId] = (mem[activeSectionId] || []).filter(c => c.id !== cid);
-      await saveSection(activeSectionId);
-      refreshBadge(activeSectionId); refreshTotal(); renderComments();
-    });
-  });
-}
-function openPopover(targetEl) {
-  activeSectionId   = targetEl.dataset.fbId;
-  activeSectionName = targetEl.dataset.fbName || activeSectionId;
-  popTitle.textContent = activeSectionName;
-  fbInput.value = '';
-  renderComments();
-  popover.classList.add('open');
-  requestAnimationFrame(() => positionPopover(targetEl));
-  setTimeout(() => fbInput.focus(), 80);
-}
-function closePopover() { popover.classList.remove('open'); activeSectionId = null; }
-popClose.addEventListener('click', closePopover);
-
-document.querySelectorAll('[data-fb-id]').forEach(el => {
-  el.addEventListener('click', (e) => {
-    if (!feedbackMode) return;
-    e.preventDefault(); e.stopPropagation();
-    openPopover(el);
-  }, true);
-});
-
-fbSave.addEventListener('click', async () => {
-  const text = fbInput.value.trim();
-  if (!text || !activeSectionId) return;
-  if (!mem[activeSectionId]) mem[activeSectionId] = [];
-  mem[activeSectionId].push({ id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2,7), text, ts: Date.now() });
-  await saveSection(activeSectionId);
-  refreshBadge(activeSectionId); refreshTotal();
-  fbInput.value = ''; renderComments();
-  showToast('Comment saved');
-});
-fbInput.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); fbSave.click(); } });
-
-const drawer = document.getElementById('fbDrawer');
-const drawerBody = document.getElementById('fbDrawerBody');
-const viewAllBtn = document.getElementById('fbViewAll');
-document.getElementById('fbDrawerClose').addEventListener('click', () => drawer.classList.remove('open'));
-viewAllBtn.addEventListener('click', () => { renderDrawer(); drawer.classList.add('open'); });
-
-function getSectionDisplayName(id) { return document.querySelector(`[data-fb-id="${id}"]`)?.dataset.fbName || id; }
-function renderDrawer() {
-  const ids = Object.keys(mem).filter(id => (mem[id] || []).length > 0);
-  if (ids.length === 0) { drawerBody.innerHTML = '<div class="fb-drawer-empty">No feedback yet. Click any section while in feedback mode to start.</div>'; return; }
-  drawerBody.innerHTML = ids.map(id => {
-    const arr = mem[id];
-    return `
-      <div class="fb-drawer-section">
-        <div class="fb-drawer-section-title">${escapeHtml(getSectionDisplayName(id))}</div>
-        ${arr.map(c => `
-          <div class="fb-comment" style="margin-bottom: 0.4rem;">
-            <div class="fb-comment-text">${escapeHtml(c.text)}<div class="fb-comment-meta">${formatTs(c.ts)}</div></div>
-            <button class="fb-comment-delete" data-section="${id}" data-id="${c.id}" title="Delete">🗑</button>
-          </div>
-        `).join('')}
-      </div>
-    `;
-  }).join('');
-  drawerBody.querySelectorAll('.fb-comment-delete').forEach(btn => {
-    btn.addEventListener('click', async (e) => {
-      const sid = e.currentTarget.dataset.section;
-      const cid = e.currentTarget.dataset.id;
-      mem[sid] = (mem[sid] || []).filter(c => c.id !== cid);
-      await saveSection(sid);
-      refreshBadge(sid); refreshTotal(); renderDrawer();
-    });
-  });
-}
-
-function buildMarkdown() {
-  const ids = Object.keys(mem).filter(id => (mem[id] || []).length > 0);
-  if (ids.length === 0) return '_(no feedback yet)_';
-  let md = '# Feedback — Forward Group website\n\n';
-  md += `_${totalCount()} comment${totalCount() === 1 ? '' : 's'} across ${ids.length} section${ids.length === 1 ? '' : 's'}_\n\n`;
-  for (const id of ids) {
-    md += `## ${getSectionDisplayName(id)}\n\n`;
-    for (const c of mem[id]) md += `- ${c.text}  _(${formatTs(c.ts)})_\n`;
-    md += '\n';
-  }
-  return md;
-}
-async function copyToClipboard(text) {
-  try { await navigator.clipboard.writeText(text); return true; }
-  catch {
-    const ta = document.createElement('textarea');
-    ta.value = text; document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); document.body.removeChild(ta); return true; }
-    catch { document.body.removeChild(ta); return false; }
-  }
-}
-async function doExport() {
-  const md = buildMarkdown();
-  const ok = await copyToClipboard(md);
-  showToast(ok ? '✓ Copied — paste it back to Claude' : 'Copy failed — see console');
-  if (!ok) console.log(md);
-}
-document.getElementById('fbExport').addEventListener('click', doExport);
-document.getElementById('fbDrawerExport').addEventListener('click', doExport);
-document.getElementById('fbClearAll').addEventListener('click', async () => {
-  if (!confirm('Delete all feedback? This cannot be undone.')) return;
-  for (const id of Object.keys(mem)) await storageDelete(KEY_PREFIX + id);
-  await storageDelete(KEY_INDEX);
-  mem = {}; memIndex = [];
-  refreshAllBadges(); refreshTotal(); renderDrawer();
-  showToast('All feedback cleared');
-});
-
-window.addEventListener('scroll', () => {
-  if (popover.classList.contains('open') && activeSectionId) {
-    const el = document.querySelector(`[data-fb-id="${activeSectionId}"]`);
-    if (el) positionPopover(el);
-  }
-}, { passive: true });
-window.addEventListener('resize', () => {
-  if (popover.classList.contains('open') && activeSectionId) {
-    const el = document.querySelector(`[data-fb-id="${activeSectionId}"]`);
-    if (el) positionPopover(el);
-  }
-});
-document.addEventListener('click', (e) => {
-  if (!popover.classList.contains('open')) return;
-  if (popover.contains(e.target)) return;
-  if (e.target.closest('[data-fb-id]')) return;
-  closePopover();
-});
-
-/* ============================================================================
    v5 RENDER FUNCTIONS — paint dynamic sections from CONFIG
    Each function is defensive: no-ops if its target element isn't on the page.
    ============================================================================ */
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/\n/g, '<br>');
+}
 
 /* Works dropdown: paints the result grid when category changes */
 function renderWorksFilter() {
@@ -2885,7 +2520,6 @@ renderPeople();
 initCarousels();
 routeFromHash();
 initReveals();
-loadAll();
 initAnalytics();
 
 /* After initial paint with fallback content, sync from Sanity CMS. */
